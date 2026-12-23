@@ -1,0 +1,15 @@
+name: Probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          P=https://open.bible/bibles/biblica-open-luganda-contemporary-bible-audio-edition
+          G=https://api.open.bible/artifactContent/c1fc51a3-5dfd-4126-b3a6-3d84d65709dc
+          s=$(curl -sSL -A Mozilla/5.0 -o p.html -w '%{http_code}' "$P")
+          n=$(grep -o artifactContent p.html | wc -l)
+          echo "::notice::PAGE $s size $(wc -c < p.html) links $n"
+          s=$(curl -sSL -r 0-300 -o g.bin -w '%{http_code}' "$G")
+          c=$(grep -ao '<Code>[^<]*' g.bin | head -1)
+          echo "::notice::GENESIS $s $c start $(head -c 2 g.bin | tr -cd 'A-Z<')"
