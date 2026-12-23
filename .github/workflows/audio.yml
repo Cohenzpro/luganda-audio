@@ -69,4 +69,7 @@ jobs:
           PY
           python3 rename.py
       - name: Upload
-        run
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Biblica® Open Luganda Contemporary Bible™, Audio Edition ℗ 2016 by Biblica, Inc. Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Audio unchanged; files renamed. Available free at open.bible."
+          cd out
+          ls *.mp3 | xargs -n 20 bash -c 'for i in 1 2 3 4 5 6; do gh release upload "$TAG" "$@" --clobber && sleep 5 && exit 0; echo "waiting before retry"; sleep 600; done; exit 255' _
